@@ -1,0 +1,26 @@
+name: Build macOS app
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build and verify app bundle
+        run: |
+          ./scripts/build-app.sh
+          app="outputs/UMC Output Switcher.app"
+          plutil -lint "$app/Contents/Info.plist"
+          codesign --verify --strict "$app"
+          test -s "$app/Contents/Resources/AppIcon.icns"
